@@ -90,6 +90,7 @@ JWT auth (access + **hashed** refresh tokens) · Cloudinary · Google Cloud
 Text-to-Speech · Multer · **AES-256-GCM** field encryption ·
 **HMAC-signed** attendance tokens.
 
+Request validation: **Zod** schemas in `backend/src/validation/`.
 Security middleware: `helmet`, `express-rate-limit`, `xss-clean`,
 `express-mongo-sanitize`, `hpp`, `morgan`, strict CORS allow-list.
 
@@ -111,6 +112,7 @@ Docker & Docker Compose · nginx reverse proxy · certbot / Let's Encrypt TLS.
 │   │   ├── routes/             route definitions (router.ts is the root)
 │   │   ├── services/           business logic (auth, queue, audio, cleanup…)
 │   │   ├── scripts/            seedAdmin.ts
+│   │   ├── validation/         Zod schemas + validate() middleware
 │   │   ├── utils/              crypto (AES-GCM), attendance HMAC tokens, uploads
 │   │   └── index.ts            app entry point
 │   ├── tests/                  Jest unit tests (crypto, RBAC, tokens, validation)

@@ -14,6 +14,14 @@ import {
   isValidOTP,
 } from "../utils/inputValidation";
 
+import {
+  validate,
+  campaignPhoneSchema,
+  campaignVerifyOtpSchema,
+  portalLoginSchema,
+  portalVerifyOtpSchema,
+} from "../validation";
+
 const patientRouter = Router();
 
 // --- Existing public routes ---
@@ -21,15 +29,27 @@ patientRouter.get(
   "/get-patient-age-and-name/:patientId",
   PatientController.getPatientAgeAndName
 );
-patientRouter.post("/generate-OTP-Signup", PatientController.generateOTPSignup);
-patientRouter.post("/verify-otp", PatientController.verifyOtp);
-patientRouter.post("/login", PatientController.logInPatient);
+patientRouter.post(
+  "/generate-OTP-Signup",
+  validate(campaignPhoneSchema),
+  PatientController.generateOTPSignup
+);
+patientRouter.post(
+  "/verify-otp",
+  validate(campaignVerifyOtpSchema),
+  PatientController.verifyOtp
+);
+patientRouter.post(
+  "/login",
+  validate(campaignPhoneSchema),
+  PatientController.logInPatient
+);
 patientRouter.post("/signup", PatientController.savePatient);
 
 // --- Patient Portal routes ---
 
 // POST /api/patient/portal/login — send OTP for portal login (no campaignId)
-patientRouter.post("/portal/login", async (req: Request, res: Response) => {
+patientRouter.post("/portal/login", validate(portalLoginSchema), async (req: Request, res: Response) => {
   try {
     const { phoneNumber } = req.body;
 
@@ -66,6 +86,7 @@ patientRouter.post("/portal/login", async (req: Request, res: Response) => {
 // POST /api/patient/portal/verify-otp — verify OTP + return patient JWT
 patientRouter.post(
   "/portal/verify-otp",
+  validate(portalVerifyOtpSchema),
   async (req: Request, res: Response) => {
     try {
       const { phoneNumber, otp } = req.body;

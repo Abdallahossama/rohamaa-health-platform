@@ -2,11 +2,12 @@ import { Router, Request, Response } from "express";
 import AuthService from "../services/AuthService";
 import { Types } from "mongoose";
 import authMiddleware from "../middleware/authMiddleware";
+import { validate, loginSchema } from "../validation";
 
 const authRouter = Router();
 
 // Login route
-authRouter.post("/", async (req: Request, res: Response) => {
+authRouter.post("/", validate(loginSchema), async (req: Request, res: Response) => {
   try {
     const { id, email, password } = req.body;
 
@@ -120,7 +121,15 @@ authRouter.post(
       await AuthService.logout(userId);
 
       // Clear the refresh token cookie
-      res.clearCookie("refreshToken");
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        domain:
+          process.env.NODE_ENV === "production"
+            ? process.env.COOKIE_DOMAIN || undefined
+            : undefined,
+      });
 
       res.status(200).json({
         success: true,

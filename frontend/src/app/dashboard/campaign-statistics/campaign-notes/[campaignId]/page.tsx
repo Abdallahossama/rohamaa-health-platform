@@ -23,7 +23,11 @@ import {
 } from "@tabler/icons-react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { editDeliveredStatus, getCampaignNotes } from "@/api/patientCampaign";
+import {
+  editDeliveredStatus,
+  editDeliveredStatusByRecord,
+  getCampaignNotes,
+} from "@/api/patientCampaign";
 import { ChartNoAxesColumn, CircleCheckBig, CircleX } from "lucide-react";
 
 interface NotesData {
@@ -190,23 +194,7 @@ function RecommendationsContent() {
       const newStatus = !currentNote?.deliveredStatus;
 
       // Use new API endpoint that accepts record ID directly
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_API}/patient-campaign/record/${recordId}/delivered-status`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-          body: JSON.stringify({ deliveredStatus: newStatus }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to update delivered status");
-      }
-
-      const result = await response.json();
+      const result = await editDeliveredStatusByRecord(recordId, newStatus);
 
       // Update local state immediately
       setNotesData((prev) => ({

@@ -226,3 +226,22 @@ export const getPatientCampaigns = async (patientId: string) => {
   }
   return response.json();
 };
+
+// Toggle the delivered status of a single patient-campaign record by its id.
+export async function editDeliveredStatusByRecord(
+  recordId: string,
+  deliveredStatus: boolean
+) {
+  const res = await fetchWithAuth(
+    `${API_URL}/record/${recordId}/delivered-status`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ deliveredStatus }),
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error("Failed to update delivered status");
+  }
+  return res.json();
+}

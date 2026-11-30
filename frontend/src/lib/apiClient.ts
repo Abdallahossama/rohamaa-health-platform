@@ -57,8 +57,13 @@ async function fetchWithAuth(
       headers["Authorization"] = `Bearer ${newAccessToken}`;
       response = await fetch(url, { ...options, headers });
     } else {
-      console.error("Failed to refresh token. User may need to log in again.");
-      // Optional: trigger a logout or redirect here
+      // Session is gone: send staff back to the login page.
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname.startsWith("/dashboard")
+      ) {
+        window.location.assign("/");
+      }
     }
   }
 
