@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: ${DOCKER_USERNAME:-rohamaa}/rohamaa-frontend:latest
+    container_name: rohamaa-frontend
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - rohamaa-network
+    depends_on:
+      - backend
+
+  backend:
+    image: ${DOCKER_USERNAME:-rohamaa}/rohamaa-backend:latest
+    container_name: rohamaa-backend
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - rohamaa-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: rohamaa-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf:/etc/nginx/conf.d
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - rohamaa-network
+    command: '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
+
+  certbot:
+    image: certbot/certbot
+    container_name: rohamaa-certbot
+    restart: unless-stopped
+    volumes:
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - rohamaa-network
+
+networks:
+  rohamaa-network:
+    driver: bridge

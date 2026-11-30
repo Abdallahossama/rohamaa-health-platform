@@ -1,0 +1,43 @@
+FROM node:18-alpine AS deps
+
+WORKDIR /app
+
+# Install build dependencies for bcrypt
+RUN apk add --no-cache make gcc g++ python3
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci --legacy-peer-deps --verbose
+RUN npm rebuild bcrypt --build-from-source
+
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Build the app
+RUN npm run build
+
+FROM node:18-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV production
+
+# Create uploads directory
+RUN mkdir -p uploads && chmod 777 uploads
+
+# Copy built application
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY package*.json ./
+
+# Expose the port
+EXPOSE 3001
+
+# Start the server
+CMD ["npm", "run", "start"]

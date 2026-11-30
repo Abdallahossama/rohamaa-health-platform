@@ -1,0 +1,43 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rohamaa-frontend-local
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - rohamaa-network-local
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_BACKEND_API=http://localhost:3001/api
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rohamaa-backend-local
+    restart: always
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/rohamaa-google_application_credentials.json:/app/rohamaa-google_application_credentials.json
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - FRONTEND_URL=http://localhost:3000
+      - BACKEND_URL=http://localhost:3001/api
+    networks:
+      - rohamaa-network-local
+
+networks:
+  rohamaa-network-local:
+    driver: bridge

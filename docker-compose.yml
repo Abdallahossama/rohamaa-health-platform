@@ -1,0 +1,83 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: your-dockerhub-user/rohamaa-frontend:latest
+    container_name: rohamaa-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_BACKEND_API=https://example.com/api
+      - NEXT_PUBLIC_BACKEND=https://example.com
+      - NEXT_PUBLIC_FRONTEND_URL=https://example.com
+    networks:
+      - rohamaa-network
+
+  backend:
+    image: your-dockerhub-user/rohamaa-backend:latest
+    container_name: rohamaa-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_URL=${BACKEND_URL}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/rohamaa-google_application_credentials.json
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - CLOUDINARY_URL=${CLOUDINARY_URL}
+      - ADMIN_PERSON_ID=${ADMIN_PERSON_ID}
+      - ADMIN_NAME=${ADMIN_NAME}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE}
+      - SMS_API_KEY=${SMS_API_KEY}
+      - SMS_USERNAME=${SMS_USERNAME}
+      - SMS_SENDER=${SMS_SENDER}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - HMAC_KEY=${HMAC_KEY}
+    volumes:
+      - ./rohamaa-google_application_credentials.json:/app/rohamaa-google_application_credentials.json
+    networks:
+      - rohamaa-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: rohamaa-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf:/etc/nginx/conf.d
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - rohamaa-network
+    command: '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
+
+  certbot:
+    image: certbot/certbot
+    container_name: rohamaa-certbot
+    volumes:
+      - ./nginx/certbot/conf:/etc/letsencrypt
+      - ./nginx/certbot/www:/var/www/certbot
+    networks:
+      - rohamaa-network
+
+networks:
+  rohamaa-network:
+    driver: bridge

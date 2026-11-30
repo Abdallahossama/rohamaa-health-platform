@@ -1,0 +1,4 @@
+node_modules
+.env
+dist
+rohamaa-google_application_credentials.json
