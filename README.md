@@ -1,12 +1,19 @@
-# Rohamaa — Health Association Management System
+# Rohamaa — Health Campaign Management Platform
 
-A full-stack health campaign management platform built for **Rohamaa Health
-Association**, a Saudi non-profit (License 1330). It streamlines healthcare
-initiatives end-to-end: managing medical & awareness campaigns, registering and
+A full-stack platform built for a Saudi community health organization. It
+streamlines healthcare initiatives end-to-end: managing medical & awareness campaigns, registering and
 tracking patients, running real-time queues with Arabic voice announcements,
 recording attendance, and generating detailed reports and analytics.
 
 The interface is fully localized in **Arabic with RTL support**.
+
+## My Role
+
+Full-stack developer. I designed and built the Next.js frontend and the
+Express/MongoDB API, including role-based access control, JWT authentication
+with hashed refresh tokens, the real-time patient queue (Socket.io + Arabic
+text-to-speech), HMAC-signed attendance QR codes, reporting/Excel export, the
+Docker/nginx deployment setup and the test and CI pipeline.
 
 ---
 
@@ -485,4 +492,4 @@ Relevant docs:
 
 ---
 
-*Built for Rohamaa Health Association (License 1330).*
+

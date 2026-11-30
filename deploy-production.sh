@@ -50,7 +50,7 @@ CLOUDINARY_API_SECRET=your-api-secret
 ADMIN_PERSON_ID=admin001
 ADMIN_NAME=Production Admin
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=SecureAdminPassword123!
+ADMIN_PASSWORD=change-me
 EOL
 
 # Create a deployment script
